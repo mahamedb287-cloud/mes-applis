@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data: https://www.google.com https://*.gstatic.com; connect-src 'self' https://tskflszbpmpatzgrakil.supabase.co; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Abonnements</title><link rel="icon" href="logo.ico"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Abonnements"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2f2f2f">
+<style>
+*{scrollbar-width:thin;scrollbar-color:#666 transparent}:root{color-scheme:dark;--tile:#373737;--off:#303030;--txt:#dcdce0;--soft:#9b9b9b;--sheet:#343434;--line:#4a4a4a;--orange:#f2a65a}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;-webkit-tap-highlight-color:transparent;min-height:100%;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0,#353535,#2a2a2a) fixed;color:var(--txt);font:16px/1.35 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}h2,p{margin:0}
+.app{flex:1;width:100%;max-width:470px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) clamp(12px,5vw,24px) calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:4px}.top button{min-width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#bdbdbd}.top button:hover,.arrow:hover{background:#ffffff12}
+#filter{display:flex;gap:6px;color:var(--txt);margin:0 auto 0 -8px;padding:0 8px}svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sum{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0;min-height:146px}
+.month{display:flex;align-items:center;gap:6px;color:var(--soft)}#month{font-size:18px;min-width:170px;height:40px}.arrow{width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;color:#8a8a8a}
+#total{font:600 clamp(44px,15vw,62px)/1.15 ui-rounded,"SF Pro Rounded","Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pill{margin-top:8px;padding:4px 16px;border-radius:20px;font-size:14px;font-weight:600;background:#3c4a2a;color:#a5d65f}#pill.high{background:#543c25;color:#ffb56b}#pill.low{background:#273f4b;color:#7fcdf0}#pill.zero{background:#3b3b3b;color:#b0b0b0}
+.days,#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.days{color:var(--soft);font-size:12px;font-weight:600;text-align:center;margin-bottom:12px}
+.d{position:relative;height:clamp(44px,9.4vh,88px);border-radius:16px;background:var(--tile);display:flex;align-items:center;justify-content:center;transition:filter .15s}
+button.d:hover{filter:brightness(1.18)}.d.off{background:var(--off)}.d.today{box-shadow:inset 0 0 0 2px #a9a9a9}.d small{position:absolute;right:8px;bottom:4px;font-size:12px;color:#a6a6a6}
+.d.has small{color:#ffffffc4}.d .logo{margin-top:-8px}@media(max-height:720px){.d .logo{width:32px;height:32px}}.d .logo+.logo{margin-left:-13px}.d .more{font-size:12px;font-weight:700;margin:-8px 0 0 2px}.d.many .logo{width:27px;height:27px}
+.logo{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--c,#666);color:#fff;font-weight:700;box-shadow:0 2px 6px #0005}.logo img{width:100%;height:100%;object-fit:cover;display:block}.logo.fit img{width:70%;height:70%;object-fit:contain}
+#add{align-self:center;margin-top:18px;height:48px;padding:0 24px;border-radius:24px;background:#3a3a3a;border:1px solid #555;font-weight:600}#add:hover{background:#444}#add b{color:var(--orange);font-size:21px;font-weight:500;margin-right:10px;vertical-align:-1px}
+dialog{width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 20px);border:1px solid #4d4d4d;border-radius:22px;background:var(--sheet);color:var(--txt);padding:20px;margin:auto auto 10px;box-shadow:0 10px 50px #000a}dialog::backdrop{background:#0009}
+dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}h2{font-size:20px}.x{width:38px;height:38px;border-radius:50%;background:#444;font-size:16px}
+label,.lab{display:block;font-size:14px;color:#b5b5b5;margin:14px 0 5px}.in{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid #5a5a5a;background:#292929;user-select:text}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.name{display:flex;gap:12px;align-items:center}.seg{display:flex;background:#292929;border-radius:12px;padding:3px}.seg label{flex:1;margin:0;color:var(--txt)}.seg#rythme{display:grid;grid-template-columns:repeat(3,1fr)}.hint{color:#b0b0b0;font-size:13px;margin-top:8px}.seg input{position:absolute;opacity:0}.seg span{display:block;text-align:center;padding:8px 2px;border-radius:9px;cursor:pointer;font-size:14px}.seg input:checked+span{background:#575757;font-weight:600}.seg input:focus-visible+span{outline:2px solid var(--orange)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 8px;border-radius:12px}button.row:hover{background:#ffffff12}.row div{flex:1;min-width:0}.row b{display:block;font-weight:600;overflow-wrap:anywhere}.row small{color:#b0b0b0;font-size:13px}.row>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.stop{opacity:.6}
+#sugg .row{padding:6px 8px}#sugg .logo,.row .logo{width:36px;height:36px}
+.main,.soft{width:100%;height:48px;border-radius:14px;margin-top:18px;font-weight:600}.main{background:var(--orange);color:#231a10}.soft{background:#454545;margin-top:10px}.red{color:#ff8f8f}.err{color:#ff9d9d;margin-top:10px;font-size:14px}.err:empty{display:none}.none{color:#b0b0b0;text-align:center;padding:24px 0}
+.sec{font-size:15px;font-weight:600;margin:24px 0 10px}.big{text-align:center;background:linear-gradient(135deg,#5b2136,#8c2f45);border-radius:18px;padding:16px 12px}.big b{display:block;font:600 40px/1.15 "Segoe UI Variable Display","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#fff}.big p{color:#f6dbe1}
+.fun{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#292929;border-radius:16px;padding:12px 14px;margin-top:8px}.fun:hover{background:#242424}.fun i{font:30px "Segoe UI Emoji",sans-serif}.fun div{flex:1}.fun b{display:block;font-size:17px}.fun small{color:#b0b0b0}.fun span{color:var(--orange);font-size:20px}
+#podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}.pod{text-align:center;min-width:0}.pod .logo{margin:0 auto 6px;width:46px;height:46px}.pod b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod div{border-radius:12px 12px 4px 4px;margin-top:6px;padding-top:8px;font-size:22px;background:color-mix(in srgb,var(--p,#777) 45%,#2c2c2c);transform-origin:bottom}.pod small{display:block;color:#e6e6e6;font-size:12px}
+#bars{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:5px;height:130px}#bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:5px;font-size:12px;color:#b0b0b0}#bars i{display:block;background:#6a6a6a;border-radius:5px 5px 2px 2px;min-height:2px;transform-origin:bottom}#bars .next i{background:#484848}#bars .on i{background:var(--orange)}#bars .on{color:#fff}#bars button:hover i{filter:brightness(1.25)}#avg{position:absolute;left:0;right:0;border-top:2px dashed #d8d8d8aa;pointer-events:none}
+dialog[open] #bars i,dialog[open] .pod div{animation:grow .5s ease-out backwards}@keyframes grow{from{transform:scaleY(0)}}
+.note{color:#b8b8b8;font-size:14px;margin-top:8px}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.facts div{background:#292929;border-radius:14px;padding:11px 12px;overflow-wrap:anywhere}.facts small{display:block;color:#b0b0b0;font-size:13px}.facts b{display:block;font-size:18px;margin:1px 0}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;gap:3px;font-size:13px;font-weight:600}.split span{background:#2f6f8f;display:grid;place-items:center;min-width:6px;overflow:hidden;white-space:nowrap}.split span+span{background:#8a5a24}
+.what{position:relative}.what::after{content:"";position:absolute;left:56px;right:8px;bottom:3px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--p,#888) var(--w),#474747 0)}.what[aria-pressed=true] b{text-decoration:line-through}.what[aria-pressed=true]{opacity:.65}.sw{width:38px;height:22px;border-radius:12px;background:var(--orange);position:relative;flex:none}.sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;right:3px}[aria-pressed=true] .sw{background:#666}[aria-pressed=true] .sw::after{right:auto;left:3px}
+#gain{position:sticky;bottom:-20px;margin:10px -20px -20px;padding:14px 20px;background:#25382a;color:#b9ecb0;font-weight:600;text-align:center}
+#toast{border:1px solid #5a5a5a;border-radius:14px;background:#1f1f1f;color:#eee;padding:11px 16px;margin:auto auto 84px}#toast button{color:var(--orange);font-weight:600;margin-left:14px}
+.l-qr{width:210px;margin:12px auto}.l-qr svg{display:block;border-radius:14px}ol{margin:12px 0;padding-left:20px;font-size:14px;color:#cfcfcf}li{margin:5px 0}.l-btn{display:flex;gap:10px}.l-btn button{flex:1;height:44px;border-radius:12px;background:#454545;font-weight:600}.l-red{color:#ff8f8f}.l-dit,.l-etat{font-size:14px;color:#b8b8b8;margin-top:10px}.l-dit:empty{display:none}#lie{margin:20px 0 0;border-top:1px solid #4d4d4d;padding-top:16px}#coupe{position:fixed;inset:0;z-index:9;background:#2c2c2c;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px}#coupe img{width:84px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="app">
+<div class="top"><button id="filter" title="Choisir ce qui est affiché"><span id="filterT">Tous</span><svg width="12" height="16" viewBox="0 0 12 16"><path d="M2 6l4-4 4 4M2 10l4 4 4-4"/></svg></button>
+<button id="find" aria-label="Rechercher" title="Rechercher"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+<button id="stats" aria-label="Statistiques" title="Statistiques"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></button>
+<button id="conf" aria-label="Réglages" title="Réglages"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2.8l2.6 2 3.3-.3 1.1 3.1 2.6 1.9-.9 3.2.9 3.2-2.8 1.7-1.3 3-3.2-.4L12 21.900l-2.400-1.700-3.200.4-1.300-3-2.800-1.700.9-3.200-.9-3.200 2.700-1.900 1.100-3.100 3.300.3z"/><circle cx="12" cy="12.300" r="3"/></svg></button></div>
+<div class="sum"><div class="month"><button class="arrow" id="prev" aria-label="Mois précédent">‹</button><button id="month" title="Revenir à ce mois-ci"></button><button class="arrow" id="next" aria-label="Mois suivant">›</button></div><div id="total" aria-live="polite"></div><div id="pill"></div></div>
+<div class="days" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div id="cal"></div>
+<button id="add"><b>+</b>Ajouter un abonnement</button></div>
+<dialog id="list"><div class="head"><h2 id="listT"></h2><button class="x" aria-label="Fermer">✕</button></div><input id="q" class="in" placeholder="Rechercher" aria-label="Rechercher un abonnement"><div id="rows"></div><button class="soft" id="addDay">Ajouter ce jour-là</button></dialog>
+<dialog id="edit"><form id="f"><div class="head"><h2 id="editT"></h2><button type="button" class="x" aria-label="Fermer">✕</button></div>
+<div class="name"><span id="pic"></span><input id="nom" class="in" maxlength="60" placeholder="Netflix, Spotify, salle de sport…" aria-label="Nom de l'abonnement" autocomplete="off" required></div><div id="sugg"></div>
+<div class="two"><div><label for="prix" id="prixL"></label><input id="prix" class="in" inputmode="decimal" placeholder="9,99" autocomplete="off" required></div><div><label for="debut">Un jour de paiement</label><input id="debut" class="in" type="date" required></div></div>
+<p class="hint">Mets un ancien paiement pour que les mois passés comptent aussi.</p><div class="lab">Payé tous les…</div><div class="seg" id="rythme"></div><div class="lab">Pour</div><div class="seg" id="genre"></div>
+<label for="site">Site web, pour le logo (facultatif)</label><input id="site" class="in" placeholder="exemple.fr" autocomplete="off" spellcheck="false">
+<p class="err" id="err" role="alert"></p><button class="main" id="ok">Enregistrer</button><div class="two" id="more"><button type="button" class="soft" id="stop"></button><button type="button" class="soft red" id="del">Supprimer</button></div></form></dialog>
+<dialog id="st"><div class="head"><h2 id="stT"></h2><button class="x" aria-label="Fermer">✕</button></div><div id="stB"></div></dialog>
+<dialog id="set"><div class="head"><h2>Réglages</h2><button class="x" aria-label="Fermer">✕</button></div><label for="cur">Monnaie</label><select id="cur" class="in"><option value="EUR">Euro (€)</option><option value="GBP">Livre sterling (£)</option><option value="USD">Dollar ($)</option><option value="CHF">Franc suisse (CHF)</option><option value="MAD">Dirham marocain (MAD)</option><option value="TND">Dinar tunisien (TND)</option><option value="DZD">Dinar algérien (DZD)</option></select><p class="err" style="color:#b0b0b0">Change seulement le symbole affiché, les montants ne sont pas convertis.</p><div id="lie"><h2 id="lieT" style="font-size:17px">Sur mon téléphone</h2><div id="lieB"></div></div></dialog>
+<div id="coupe" hidden><img src="logo.png" alt=""><h2>Relie ce téléphone</h2><p>Sur ton ordinateur, ouvre Abonnements, touche Réglages, puis scanne le code.</p></div>
+<div id="toast" popover="manual" role="status"></div>
+<script src="liaison.js"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i), DAY=864e5, D=s=>new Date(s+'T00:00:00Z'), S=d=>d.toISOString().slice(0,10), two=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+const cap=t=>t[0].toUpperCase()+t.slice(1), fmt=(s,o)=>D(s).toLocaleDateString('fr-FR',{...o,timeZone:'UTC'}), store={get:k=>{try{return localStorage.getItem(k)||''}catch{return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+function el(t,c,x,f){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(f)n.onclick=f;return n}
+const regl=()=>Base.tous.get('reglages')?.d||{cur:store.get('cur')||'EUR',teintes:{}};
+const money=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:regl().cur});
+const RY={semaine:['Semaine',0,'par semaine'],'4semaines':['4 semaines',0,'toutes les 4 semaines'],mois:['Mois',1,'par mois'],trimestre:['3 mois',3,'tous les 3 mois'],semestre:['6 mois',6,'tous les 6 mois'],an:['An',12,'par an']}, GE={perso:['Perso'],pro:['Pro']}, STEP={semaine:7,'4semaines':28}, FI={'':'Tous',perso:'Perso',pro:'Pro'};
+let all=[], cur=today().slice(0,7), filter=store.get('filter'), old=null, day='', seen=today(); if(!(filter in FI))filter='';
+
+/* Calculs. Le mois est « AAAA-MM ». */
+const addM=(m,n)=>{const t=+m.slice(0,4)*12+ +m.slice(5)-1+n;return Math.floor(t/12)+'-'+two(t%12+1)}, len=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();
+function dates(a,m){ // jours payés dans ce mois
+  const first=a.debut.slice(0,7); if(m<first)return []; let out=[];
+  const step=STEP[a.rythme]*DAY; if(step){const end=m+'-'+len(m);let t=+D(a.debut);const s=+D(m+'-01');if(t<s)t+=Math.ceil((s-t)/step)*step;for(;S(new Date(t))<=end;t+=step)out.push(S(new Date(t)))}
+  else{const gap=(+m.slice(0,4)-+first.slice(0,4))*12+ +m.slice(5)-+first.slice(5);if(gap%RY[a.rythme][1]===0)out=[m+'-'+two(Math.min(+a.debut.slice(8),len(m)))]}
+  return a.fin?out.filter(d=>d<=a.fin):out;
+}
+const shown=()=>all.filter(a=>!filter||a.genre===filter), sum=(m,l=shown())=>l.reduce((s,a)=>s+a.prix*dates(a,m).length,0), year=(y,l)=>Array.from({length:12},(_,i)=>sum(y+'-'+two(i+1),l));
+const perYear=a=>STEP[a.rythme]?a.prix*364/STEP[a.rythme]:a.prix*12/RY[a.rythme][1], live=a=>!a.fin||!!nextPay(a);
+function nextPay(a){const t=today();let m=t<a.debut?a.debut.slice(0,7):t.slice(0,7);for(let i=0;i<13;i++,m=addM(m,1)){const d=dates(a,m).find(x=>x>=t);if(d)return d}return ''}
+
+/* Logos : l'image du site, sinon la première lettre. La case prend sa couleur. */
+const tint=new Map();
+function hue(t){let h=0;for(const c of t)h=(h*31+c.codePointAt(0))%360;return `hsl(${h} 45% 45%)`}
+function color(img){
+  const n=24,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,n,n);const p=x.getImageData(0,0,n,n).data,b={};let clear=0;
+  for(let i=0;i<p.length;i+=4){if(p[i+3]<128){clear++;continue}const r=p[i],g=p[i+1],l=p[i+2],hi=Math.max(r,g,l),lo=Math.min(r,g,l),w=hi-lo<28?.03:(hi-lo)/255;const k=[r,g,l].map(v=>v>>5).join();const q=b[k]??=[0,0,0,0];q[0]+=r*w;q[1]+=g*w;q[2]+=l*w;q[3]+=w}
+  const q=Object.values(b).sort((a,z)=>z[3]-a[3])[0]; const corner=[0,n-1,n*(n-1),n*n-1].filter(i=>p[i*4+3]<128).length; const m=q?.slice(0,3).map(v=>Math.round(v/q[3])); return {c:m&&Math.max(...m)-Math.min(...m)>40?`rgb(${m.join()})`:'',fit:clear/(n*n)>.27&&corner===4};
+}
+function logo(nom,site,done){
+  const s=el('span','logo',(nom.trim()[0]||'?').toUpperCase()); s.setAttribute('aria-hidden','true'); s.style.setProperty('--c',hue(nom)); done?.(hue(nom)); if(!site)return s;
+  const i=new Image(); i.alt=''; i.onload=()=>{if(i.naturalWidth<24)return;const t=Base.pc?tint.get(site)||color(i):regl().teintes[site]||{c:'',fit:false};if(Base.pc){tint.set(site,t);teintes()}s.classList.toggle('fit',t.fit);if(t.fit)s.style.setProperty('--c','#f4f4f4');else s.style.setProperty('--c','transparent');s.replaceChildren(i);done?.(t.c)}; i.src=Base.pc?'/logo/'+site:`https://www.google.com/s2/favicons?domain=${site}&sz=128`; return s;
+}
+
+// Le téléphone ne peut pas lire la couleur d'un logo : le PC la lui donne.
+let tm;function teintes(){clearTimeout(tm);tm=setTimeout(()=>{const g=regl(),n={};for(const a of all){const t=tint.get(a.site)||g.teintes[a.site];if(t)n[a.site]=t}
+  const k=Object.keys(n).sort();if(k.some(s=>JSON.stringify(n[s])!==JSON.stringify(g.teintes[s])))Base.mettre([{id:'reglages',d:{...g,teintes:n}}]).catch(()=>{})},1500)}
+
+/* Écran principal */
+function render(){
+  const l=shown(), t=today(), total=sum(cur,l), y=year(cur.slice(0,4),l), from=y.findIndex(v=>v>0), avg=from<0?0:y.slice(from).reduce((a,b)=>a+b,0)/(12-from);
+  $('filterT').textContent=FI[filter]; $('month').textContent=cap(fmt(cur+'-01',{month:'long',year:'numeric'})); $('total').textContent=money(total);
+  const [txt,cls]=!total?['Rien à payer','zero']:total>avg*1.1?['Mois chargé','high']:total<avg*.9?['Mois léger','low']:['Mois normal','']; $('pill').textContent=txt; $('pill').className=cls;
+  const by={}; for(const a of l)for(const d of dates(a,cur))(by[d]??=[]).push(a);
+  const n=len(cur), lead=(D(cur+'-01').getUTCDay()+6)%7, out=[];
+  for(let i=0;i<Math.ceil((lead+n)/7)*7;i++){
+    if(i<lead||i>=lead+n){out.push(el('div','d off'));continue}
+    const d=cur+'-'+two(i-lead+1), list=by[d]||[], b=el('button','d'+(d===t?' today':'')+(list.length?' has':'')+(list.length>1?' many':''));
+    const label=cap(fmt(d,{weekday:'long',day:'numeric',month:'long'})); b.title=list.length?list.map(a=>a.nom+' : '+money(a.prix)).join('\n'):'Ajouter un abonnement ce jour-là'; b.setAttribute('aria-label',label+(list.length?', '+list.map(a=>a.nom+' '+money(a.prix)).join(', '):', rien'));
+    const max=list.length>3?2:3; for(const a of list.slice(0,max))b.append(logo(a.nom,a.site,list.length===1?c=>{b.style.background=c&&`color-mix(in srgb, ${c} 38%, #2c2c2c)`}:null));
+    if(list.length>max)b.append(el('span','more','+'+(list.length-max))); b.append(el('small','',i-lead+1)); b.onclick=()=>list.length?openDay(d):openEdit(null,d); out.push(b);
+  }
+  $('cal').replaceChildren(...out);
+}
+const go=n=>{cur=addM(cur,n);render()}; $('prev').onclick=()=>go(-1); $('next').onclick=()=>go(1); $('month').onclick=()=>{cur=today().slice(0,7);render()};
+$('filter').onclick=()=>{const k=Object.keys(FI);filter=k[(k.indexOf(filter)+1)%k.length];store.set('filter',filter);render()};
+document.onkeydown=e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey)return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)};
+
+/* Listes : un jour, ou la recherche */
+function row(a,sub,val){const b=el('button','row'+(live(a)?'':' stop'),null,()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();openEdit(a)}), t=el('div');t.append(el('b','',a.nom),el('small','',sub));b.append(logo(a.nom,a.site),t,el('span','',val));return b}
+function openDay(d){
+  day=d; const l=shown().filter(a=>dates(a,d.slice(0,7)).includes(d)); $('listT').textContent=cap(fmt(d,{weekday:'long',day:'numeric',month:'long'})); $('q').hidden=true; $('addDay').hidden=false;
+  $('rows').replaceChildren(...l.map(a=>row(a,cap(RY[a.rythme][2]),money(a.prix)))); $('list').showModal();
+}
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function results(){
+  const q=plain($('q').value), l=shown().filter(a=>plain(a.nom).includes(q)).map(a=>[a,nextPay(a)]).sort((x,y)=>(x[1]||'9').localeCompare(y[1]||'9')||x[0].nom.localeCompare(y[0].nom));
+  $('rows').replaceChildren(...(l.length?l.map(([a,n])=>row(a,n?'Prochain : '+fmt(n,{day:'numeric',month:'long',year:n.slice(0,4)===today().slice(0,4)?undefined:'numeric'}):'Arrêté',money(a.prix))):[el('p','none',all.length?'Aucun abonnement trouvé':"Tu n'as pas encore d'abonnement")]));
+}
+$('find').onclick=()=>{$('listT').textContent='Mes abonnements';$('q').hidden=false;$('addDay').hidden=true;$('q').value='';results();$('list').showModal();$('q').focus()}; $('q').oninput=results; $('addDay').onclick=()=>{$('list').close();openEdit(null,day)};
+
+/* Ajouter ou modifier */
+const KNOWN=`Netflix netflix.com|Spotify spotify.com|Disney+ disneyplus.com|Amazon Prime amazon.fr|Prime Video primevideo.com|Canal+ canalplus.com|Apple Music music.apple.com|Apple TV+ tv.apple.com|iCloud+ icloud.com|YouTube Premium youtube.com|Deezer deezer.com|HBO Max hbomax.com|Paramount+ paramountplus.com|Crunchyroll crunchyroll.com|Audible audible.fr|Twitch twitch.tv|ChatGPT chatgpt.com|Claude claude.ai|Gemini gemini.google.com|Cursor cursor.com|Midjourney midjourney.com|Perplexity perplexity.ai|LinkedIn linkedin.com|Duolingo duolingo.com|Strava strava.com|Headspace headspace.com|Basic-Fit basic-fit.com|Fitness Park fitnesspark.fr|Canva canva.com|Adobe adobe.com|CapCut capcut.com|Microsoft 365 microsoft365.com|Google One one.google.com|Google Workspace google.com|Dropbox dropbox.com|Notion notion.so|GitHub github.com|Figma figma.com|Slack slack.com|Zoom zoom.us|PlayStation Plus playstation.com|Xbox Game Pass xbox.com|Nintendo Switch Online nintendo.com|Discord Nitro discord.com|Orange orange.fr|Sosh sosh.fr|Free free.fr|SFR sfr.fr|RED by SFR red-by-sfr.fr|Bouygues Telecom bouyguestelecom.fr|EDF particulier.edf.fr|Engie engie.fr|TotalEnergies totalenergies.fr|Uber One uber.com|Deliveroo deliveroo.fr|Navigo iledefrance-mobilites.fr|SNCF sncf-connect.com|NordVPN nordvpn.com|Shopify shopify.com|Wix wix.com|Hostinger hostinger.fr|OVH ovhcloud.com|IONOS ionos.fr|Qonto qonto.com|Indy indy.fr|Pennylane pennylane.com|Leboncoin leboncoin.fr|Tinder tinder.com|MAIF maif.fr|Alan alan.com|Supabase supabase.com|TimeTree timetreeapp.com`.split('|').map(x=>{const i=x.lastIndexOf(' ');return [x.slice(0,i),x.slice(i+1)]});
+const SITE=/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/, clean=t=>t.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').split(/[/?#:]/)[0];
+const seg=(id,o)=>$(id).replaceChildren(...Object.entries(o).map(([k,v])=>{const l=el('label'),i=el('input');i.type='radio';i.name=id;i.value=k;l.append(i,el('span','',v[0]));return l})); seg('rythme',RY); seg('genre',GE);
+const pick=(n,v)=>{$('f').elements[n].value=v}; let auto='', timer;
+function pic(){const s=clean($('site').value);$('pic').replaceChildren(logo($('nom').value||'?',SITE.test(s)?s:''))}
+function suggest(){
+  const q=plain($('nom').value), l=q?KNOWN.filter(k=>plain(k[0]).split(/[\s-]/).some((_,i,w)=>w.slice(i).join(' ').startsWith(q.replace(/-/g,' ')))).slice(0,4):[], exact=l.find(k=>plain(k[0])===q);
+  if(exact&&(!$('site').value||$('site').value===auto)){$('site').value=auto=exact[1]}else if(!exact&&auto&&$('site').value===auto){$('site').value=auto=''} pic();
+  $('sugg').replaceChildren(...(exact?[]:l).map(([n,s])=>{const b=el('button','row',null,()=>{$('nom').value=n;$('site').value=auto=s;if(!old&&s==='basic-fit.com')pick('rythme','4semaines');$('sugg').replaceChildren();pic();$('prix').focus()});b.type='button';const t=el('div');t.append(el('b','',n));b.append(logo(n,s),t);return b}));
+}
+$('nom').oninput=()=>{clearTimeout(timer);timer=setTimeout(suggest,150)}; $('site').oninput=()=>{auto='';clearTimeout(timer);timer=setTimeout(pic,600)};
+function openEdit(a,d){
+  old=a; auto=''; clearTimeout(timer); $('editT').textContent=a?'Modifier':'Nouvel abonnement'; $('nom').value=a?.nom||''; $('prix').value=a?(a.prix/100).toFixed(2).replace('.',','):''; $('prixL').textContent='Prix ('+money(0).replace(/[\d,.\s]/g,'')+')';
+  $('debut').value=a?.debut||d||today(); pick('rythme',a?.rythme||'mois'); pick('genre',a?.genre||filter||'perso'); $('site').value=a?.site||''; $('err').textContent=''; $('sugg').replaceChildren(); $('more').hidden=!a; $('stop').textContent=a?.fin?'Reprendre':"Arrêter"; $('stop').title=a?.fin?'':"Garde les paiements passés, enlève les prochains"; pic(); $('edit').showModal(); if(!a)$('nom').focus();
+}
+async function save(a,msg,undo){try{await Base.mettre([{id:a.id,d:a}]);load();$('edit').close();if(msg)toast(msg,undo);return true}catch{$('err').textContent="Ce n'est pas enregistré. Ferme l'appli, rouvre-la et réessaie."}}
+$('f').onsubmit=async e=>{
+  e.preventDefault(); clearTimeout(timer); const p=$('prix').value.replace(/[\s€$£]/g,'').replace(',','.'), s=clean($('site').value), bad=(m,i)=>{$('err').textContent=m;$(i).focus()};
+  if(!$('nom').value.trim())return bad('Écris le nom de l’abonnement.','nom'); if(!/^\d{1,6}(\.\d{1,2})?$/.test(p))return bad('Écris un prix comme 9,99.','prix'); if(s&&!SITE.test(s))return bad('Écris le site comme exemple.fr, ou laisse vide.','site');
+  const k=s||old?s:(KNOWN.find(k=>plain(k[0])===plain($('nom').value))||[])[1]||'';
+  $('ok').disabled=true; const a={id:old?.id||crypto.randomUUID(),nom:$('nom').value.trim(),site:k,prix:Math.round(p*100),debut:$('debut').value,rythme:$('f').elements.rythme.value,genre:$('f').elements.genre.value,fin:old?.fin||''};
+  if(await save(a,old?'Modifié':'Ajouté')&&filter&&filter!==a.genre){filter='';store.set('filter','');render()} $('ok').disabled=false;
+};
+$('stop').onclick=()=>{const b=old;save({...b,fin:b.fin?'':today()},b.fin?b.nom+' reprend':b.nom+' est arrêté',()=>save(b))};
+$('del').onclick=async()=>{const b=old;try{await Base.mettre([{id:b.id,d:null}]);load();$('edit').close();toast(b.nom+' supprimé',()=>save(b))}catch{$('err').textContent="Ce n'est pas supprimé, réessaie."}};
+let tt;function toast(t,undo){const n=$('toast');n.textContent=t;if(undo)n.append(el('button','','Annuler',()=>{n.hidePopover();undo()}));if(n.matches(':popover-open'))n.hidePopover();n.showPopover();clearTimeout(tt);tt=setTimeout(()=>n.hidePopover(),undo?6000:2200)}
+
+/* Statistiques et réglages */
+const IDEAS=[['☕','café','cafés',200],['🥙','kebab','kebabs',800],['🎬','place de cinéma','places de cinéma',1200],['🍕','pizza','pizzas',1300],['👟','paire de baskets','paires de baskets',9000],['🏖️','week-end à deux','week-ends à deux',30000],['⛽','plein d’essence','pleins d’essence',9000],['🥐','croissant','croissants',130]];
+let idea=0;
+const between=(a,d1,d2)=>{let n=0;const d0=a.debut>d1?a.debut:d1;for(let m=d0.slice(0,7);m<=d2.slice(0,7);m=addM(m,1))n+=dates(a,m).filter(d=>d>=d1&&d<=d2).length;return n*a.prix};
+const pct=x=>x>0&&x<.01?'moins de 1 %':Math.round(x*100)+' %', list=l=>l.length<2?l[0]:l.slice(0,-1).join(', ')+' et '+l.at(-1);
+function count(n,v){ // le total monte tout seul
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){n.textContent=money(v);return} const t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/700);n.textContent=money(v*(1-(1-k)**3));if(k<1&&n.isConnected)requestAnimationFrame(f)}; n.textContent=money(0); requestAnimationFrame(f);
+}
+$('stats').onclick=()=>{
+  const y=cur.slice(0,4), l=shown(), v=year(y,l), t=today(), act=l.filter(live).sort((a,b)=>perYear(b)-perYear(a)), py=act.reduce((s,a)=>s+perYear(a),0), out=[], sec=x=>out.push(el('p','sec',x)), color1=(n,c)=>n.style.setProperty('--p',c||'#8a8a8a');
+  $('stT').textContent='Mes chiffres'+(filter?' · '+FI[filter]:''); $('stB').replaceChildren();
+  if(!l.length){$('stB').append(el('p','none','Ajoute un abonnement pour voir tes chiffres'));$('st').showModal();return}
+  if(act.length){
+    const big=el('div','big'), b=el('b'); big.append(el('p','',`${act.length>1?'Tes '+act.length+' abonnements te coûtent':'Ton abonnement te coûte'}`),b,el('p','',`par an, soit ${money(py/12)} par mois ou ${money(py/365)} par jour`)); out.push(big); setTimeout(()=>count(b,py));
+    if(regl().cur==='EUR'){
+      const f=el('button','fun'), i=el('i'), d=el('div'), nb=el('b'), sm=el('small'), ok=IDEAS.filter(x=>py>=x[3]);
+      const show=()=>{const x=ok[idea%ok.length], n=Math.floor(py/x[3]); i.textContent=x[0]; nb.textContent=`= ${n.toLocaleString('fr-FR')} ${n>1?x[2]:x[1]} par an`; sm.textContent=`en comptant ${money(x[3])} l'unité`}; f.title='Voir une autre idée'; f.onclick=()=>{idea++;show()};
+      if(ok.length){show();d.append(nb,sm);f.append(i,d,el('span','','↻'));out.push(f)}
+    }
+  }
+  if(act.length>2){
+    sec('Le podium des plus chers'); const p=el('div'); p.id='podium';
+    for(const [k,h,m] of [[1,82,'🥈'],[0,104,'🥇'],[2,66,'🥉']]){const a=act[k], n=el('div','pod'), s=el('div','',m); s.style.height=h+'px'; s.append(el('small','',pct(perYear(a)/py))); n.append(logo(a.nom,a.site,c=>color1(n,c)),el('b','',a.nom),el('small','',money(perYear(a))+' / an'),s); n.title=a.nom; p.append(n)} out.push(p);
+  }
+  sec('Mois par mois en '+y); const max=Math.max(...v,1), from=v.findIndex(x=>x>0), avg=from<0?0:v.slice(from).reduce((a,b)=>a+b,0)/(12-from), bars=el('div'); bars.id='bars';
+  v.forEach((x,i)=>{const m=y+'-'+two(i+1), b=el('button',m===cur?'on':m>t.slice(0,7)?'next':'',null,()=>{cur=m;render();$('st').close()}), bar=el('i'); bar.style.height=x/max*100+'px'; bar.style.animationDelay=i*25+'ms'; b.title=cap(fmt(m+'-01',{month:'long'}))+' : '+money(x); b.setAttribute('aria-label',b.title); b.append(bar,'JFMAMJJASOND'[i]); bars.append(b)});
+  if(avg){const a=el('div');a.id='avg';a.style.bottom=21+avg/max*100+'px';bars.append(a)} out.push(bars);
+  const mois=i=>fmt(y+'-'+two(i+1)+'-01',{month:'long'}), top=v.indexOf(Math.max(...v));
+  if(avg)out.push(el('p','note',`Ligne pointillée : ta moyenne, ${money(avg)}. `+(v[top]>avg*1.02?`Le mois le plus cher est ${mois(top)} avec ${money(v[top])}.`:'Tes mois se ressemblent tous.')));
+  for(const a of l.filter(a=>a.rythme==='4semaines')){const x=v.map((_,i)=>i).filter(i=>dates(a,y+'-'+two(i+1)).length>1).map(mois); if(x.length)out.push(el('p','note',`⚠️ ${a.nom} prélève 2 fois en ${list(x)} (13 paiements par an au lieu de 12).`))}
+  sec('Le savais-tu ?'); const facts=el('div','facts'), fact=(s,b,x)=>{const n=el('div');n.append(el('small','',s),el('b','',b),el('small','',x||''));facts.append(n)};
+  const m0=t.slice(0,7), due=l.reduce((s,a)=>s+a.prix*dates(a,m0).filter(d=>d>=t).length,0), nx=act.map(a=>[nextPay(a),a]).filter(x=>x[0]).sort((a,b)=>a[0].localeCompare(b[0]))[0];
+  if(nx){const n=Math.round((D(nx[0])-D(t))/DAY), same=act.filter(a=>nextPay(a)===nx[0]);fact('Prochain paiement',n===0?"Aujourd'hui":n===1?'Demain':`Dans ${n} jours`,(same.length>1?same.length+' abonnements':nx[1].nom)+', '+money(same.reduce((s,a)=>s+a.prix,0)))}
+  fact('Encore à payer ce mois-ci',money(due),due?"d'ici la fin du mois":'Tranquille');
+  const done=l.reduce((s,a)=>s+between(a,t.slice(0,4)+'-01-01',t),0); fact('Déjà parti en '+t.slice(0,4),money(done),'depuis le 1er janvier');
+  const by={}; l.forEach(a=>{for(let i=0;i<12;i++)for(const d of dates(a,y+'-'+two(i+1)))by[+d.slice(8)]=(by[+d.slice(8)]||0)+a.prix}); const hot=Object.entries(by).sort((a,b)=>b[1]-a[1])[0]; if(hot&&l.length>1)fact('Le jour qui pique','Le '+(hot[0]==='1'?'1er':hot[0]),money(hot[1])+' ce jour-là en '+y);
+  const age=a=>(D(t)-D(a.debut))/DAY, vet=[...act].sort((a,b)=>age(b)-age(a))[0]; if(vet&&age(vet)>60){const mo=Math.floor(age(vet)/30.44);fact('Le plus fidèle',vet.nom,`${mo<24?mo+' mois':Math.floor(mo/12)+' ans'}, ${money(between(vet,vet.debut,t))} déjà payés`)}
+  if(act.length>1){const c=act.at(-1);fact('Le plus petit prix',c.nom,money(perYear(c))+' par an')} out.push(facts);
+  const pro=act.filter(a=>a.genre==='pro').reduce((s,a)=>s+perYear(a),0); if(pro&&pro<py){sec('Perso ou pro ?');const s=el('div','split');for(const [n,x] of [['Perso',py-pro],['Pro',pro]]){const k=el('span','',x/py>.25?`${n} ${pct(x/py)}`:'');k.style.flex=x+' 1 0';k.title=n+' : '+money(x)+' par an';s.append(k)}out.push(s,el('p','note',`Perso : ${money(py-pro)} par an. Pro : ${money(pro)} par an.`))}
+  if(act.length){
+    sec("Et si j'arrêtais…"); const box=el('div'), off=new Set(), gain=el('p'), say=()=>{const g=act.filter(a=>off.has(a.id)).reduce((s,a)=>s+perYear(a),0);gain.textContent=g?`Tu gagnerais ${money(g)} par an 🎉`:'Touche un abonnement pour voir ce que tu gagnerais. Rien n’est arrêté pour de vrai.'}; gain.id='gain'; gain.setAttribute('role','status');
+    for(const a of act){const b=el('button','row what'), d=el('div'); b.setAttribute('aria-pressed','false'); b.style.setProperty('--w',perYear(a)/perYear(act[0])*100+'%'); d.append(el('b','',a.nom),el('small','',money(a.prix)+' '+RY[a.rythme][2])); b.append(logo(a.nom,a.site,c=>color1(b,c)),d,el('span','',money(perYear(a))+' / an'),el('i','sw')); b.onclick=()=>{off.has(a.id)?off.delete(a.id):off.add(a.id);b.setAttribute('aria-pressed',off.has(a.id));say()}; box.append(b)}
+    say(); box.append(gain); out.push(box);
+  }
+  $('stB').replaceChildren(...out); $('st').showModal(); $('st').scrollTop=0;
+};
+$('conf').onclick=()=>{$('cur').value=regl().cur;Base.panneau($('lieB'),'Abonnements');$('set').showModal()}; $('cur').onchange=async()=>{try{await Base.mettre([{id:'reglages',d:{...regl(),cur:$('cur').value}}])}catch{}render()};
+$('add').onclick=()=>openEdit(null,cur===today().slice(0,7)?today():cur+'-01');
+for(const d of document.querySelectorAll('dialog')){d.querySelector('.x').onclick=()=>d.close();let down;d.onpointerdown=e=>{down=e.target===d};d.onclick=e=>{if(e.target===d&&down&&d!==$('edit'))d.close()}}
+function load(){all=[...Base.tous].filter(([id,o])=>o.d&&id!=='reglages').map(([,o])=>o.d);render()}
+const etat=e=>{if(!Base.pc)$('coupe').hidden=e!=='coupe';const p=$('lieB').querySelector('.l-etat');if($('set').open&&p&&!$('lieB').querySelector('.l-dit')?.textContent)Base.panneau($('lieB'),'Abonnements')}; setInterval(()=>{const t=today();if(t!==seen){if(cur===seen.slice(0,7))cur=t.slice(0,7);seen=t;render()}},30000);
+if(Base.pc&&!store.get('size')&&matchMedia('(display-mode:standalone)').matches){store.set('size','1');resizeTo(440,Math.min(900,screen.availHeight))}
+if(!Base.pc)$('lieT').textContent='Avec mon ordinateur';
+Base.ouvrir('abonnements',load,etat).catch(()=>toast("L'appli ne répond pas. Ferme-la et rouvre-la."));
+</script></body></html>
