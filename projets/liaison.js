@@ -6,7 +6,7 @@ const Base=(()=>{
   const API='https://tskflszbpmpatzgrakil.supabase.co', CLE='sb_publishable_bBCkWNP7FdcGZOPuKJnK4Q_8BH1oom1', SITE='https://mahamedb287-cloud.github.io/mes-applis/';
   const pc=location.hostname==='127.0.0.1', ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1, icone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
   const tous=new Map(), urls=new Map(), enc=new TextEncoder, dec=new TextDecoder;
-  let app, change=()=>{}, voir=()=>{}, secret='', maitre='', rev=0, jeton, cle, ici=new Set(), db, encours=null, encore=false, minuteur, etat='';
+  let app, change=()=>{}, voir=()=>{}, secret='', maitre='', rev=0, jeton, cle, ici=new Set(), db, encours=null, encore=false, minuteur, etat='', frais=0;
   const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)}, un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), dire=e=>{if(e!==etat){etat=e;voir(e)}};
 
@@ -51,7 +51,7 @@ const Base=(()=>{
       await sauver([...ok,...pris]); for(const o of ok)if(tous.get(o.id)?.m===o.m)tous.get(o.id).s=0; poser(pris);
     }
     if(pc)for(const [id,o] of tous)if(o.d?.t==='img'&&!ici.has(id))await chercher(id); // le PC garde une copie de toutes les images
-    dire(plein?'plein':'ok'); return true;
+    frais=Date.now(); dire(plein?'plein':'ok'); return true;
   }
   async function chercher(id){const t=await appel('coffre_image_lire',{p_jeton:jeton,p_id:id});if(!t)return null;const u=await ouvrirC(t,'image|'+id);await garderImage(id,u);return u}
   async function boucle(fin){
@@ -67,6 +67,8 @@ const Base=(()=>{
 
   return {
     pc,ios,icone,tous,synchro,get etat(){return etat},get relie(){return !!secret},
+    get ajour(){return !encours&&Date.now()-frais<9000&&![...tous.values()].some(o=>o.s)}, // vient d'échanger, rien en attente
+    rpc:(f,b,fin)=>appel(f,{p_jeton:jeton,...b},fin),
     async ouvrir(nom,surChange,surEtat){
       app=nom;change=surChange;voir=surEtat;
       if(pc){await relire();const suivi=new EventSource('/api/suivi');suivi.onmessage=async()=>{try{const n=await relire();if(n.length)change(n)}catch{}}}
