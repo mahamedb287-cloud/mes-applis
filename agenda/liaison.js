@@ -65,6 +65,25 @@ const Base=(()=>{
   async function renouveler(){const s=url64(crypto.getRandomValues(new Uint8Array(32))),[j]=await cles(s);if(await appel('coffre_changer',{p_maitre:maitre,p_jeton:j})!==true)throw Error('refus');await poste('/api/secret',{secret:s});await relire();for(const o of tous.values())o.s=1}
   async function oublier(){const t=db.transaction(['objets','divers','images'],'readwrite');for(const n of t.objectStoreNames)t.objectStore(n).clear();await new Promise(o=>t.oncomplete=o);tous.clear();secret='';cle=null;rev=0}
 
+  /* Installer l'appli sur le téléphone : bouton du système sur Android, marche à suivre sur iPhone. */
+  let invite=null, carte=null, titre='', installee=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(carte)montrer()}); addEventListener('appinstalled',()=>{invite=null;installee=true;if(!pc)montrer()});
+  function montrer(){
+    const e=(t,x,c)=>{const k=document.createElement(t);if(x)k.textContent=x;if(c)k.style.cssText=c;return k}, gros='width:100%;min-height:52px;border:0;border-radius:15px;font-weight:600;font-size:17px;margin-top:14px;cursor:pointer;';
+    if(!carte){carte=e('dialog',null,'position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:480px;border:0;border-radius:24px 24px 0 0;padding:24px 22px calc(18px + env(safe-area-inset-bottom));text-align:center;background:#fff;color:#1d1b22;box-shadow:0 -10px 50px #0007;font-size:16px;line-height:1.45');carte.id='installer';carte.setAttribute('aria-label',"Installer l'appli");document.body.append(carte)}
+    const img=e('img',null,'width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 12px');img.src='icone-192.png';img.alt='';
+    const tard=e('button',installee?'Fermer':'Plus tard',gros+'background:none;color:#5d5868;margin-top:4px');tard.onclick=()=>carte.close();
+    const h=e('h2',installee?"C'est installé 🎉":`Installe ${titre} sur ton téléphone`,'margin:0 0 6px;font-size:21px;color:#1d1b22'), dit=t=>e('p',t,'margin:0;color:#5d5868'), pas=l=>{const o=e('ol',null,'text-align:left;margin:12px 0 0;padding-left:24px;color:#1d1b22;font-size:16px');for(const t of l)o.append(e('li',t,'margin:8px 0'));return o};
+    if(installee)carte.replaceChildren(img,h,dit(`Ferme le navigateur et ouvre ${titre} avec sa nouvelle icône, comme tes autres applis.`),tard);
+    else if(invite){const b=e('button','Installer',gros+'background:#1d1b22;color:#fff');b.onclick=async()=>{const i=invite;invite=null;b.disabled=true;await i.prompt();const c=await i.userChoice;if(c.outcome==='accepted'){b.textContent='Installation…'}else carte.close()};
+      carte.replaceChildren(img,h,dit('Elle aura son icône et s’ouvrira toute seule, sans le navigateur.'),b,tard)}
+    else if(ios)carte.replaceChildren(img,h,pas(['Touche le bouton Partager de Safari (le carré avec une flèche vers le haut).','Choisis « Sur l’écran d’accueil ».','Laisse « Ouvrir comme app web » activé si tu le vois, puis touche « Ajouter ».']),tard);
+    else{const b=e('button','Copier le lien',gros+'background:#1d1b22;color:#fff');b.onclick=async()=>{try{await navigator.clipboard.writeText(SITE+app+'/#'+secret);b.textContent='Lien copié ✓'}catch{b.textContent='Copie impossible'}};
+      carte.replaceChildren(img,h,pas(['Dans Chrome, touche le menu ⋮ en haut à droite.','Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».']),e('p','Pas de menu ⋮ ? Copie le lien et ouvre-le dans Chrome. Déjà installée ? Ouvre-la avec son icône.','margin:12px 0 0;color:#5d5868;font-size:14px'),b,tard)}
+    if(!carte.open)carte.showModal();
+  }
+  const NOMS={agenda:'Agenda',projets:'Projets',abonnements:'Abonnements'};
+
   return {
     pc,ios,icone,tous,synchro,get etat(){return etat},get relie(){return !!secret},
     get ajour(){return !encours&&Date.now()-frais<9000&&![...tous.values()].some(o=>o.s)}, // vient d'échanger, rien en attente
@@ -78,13 +97,14 @@ const Base=(()=>{
         const h=location.hash.slice(1);
         if(/^[\w-]{43}$/.test(h)&&h!==s){if(s)await oublier();secret=h;await req(magasin('divers','readwrite').put(h,'secret'))}
         else if(s){secret=s;rev=r||0;ids.forEach((id,i)=>tous.set(id,l[i]));ici=new Set(im);const vieux=im.filter(id=>{const x=tous.get(id);return x&&x.d===null&&x.m<Date.now()-864e5});if(vieux.length){const w=magasin('images','readwrite');for(const id of vieux)w.delete(id)}}
-        if(h&&!ios)history.replaceState(null,'',location.pathname); // sur iPhone, l'icône a besoin de l'adresse complète
+        if(ios&&secret&&!h)history.replaceState(null,'','#'+secret); if(h&&!ios)history.replaceState(null,'',location.pathname); // sur iPhone, l'icône a besoin de l'adresse complète
         if(!ios){const m=document.createElement('link');m.rel='manifest';m.href='app.webmanifest';document.head.append(m)}
         navigator.serviceWorker?.register('sw.js').catch(()=>{}); if(secret)[jeton,cle]=await cles(secret); else dire('coupe'); addEventListener('hashchange',()=>location.reload());
       }
       document.addEventListener('visibilitychange',()=>{clearTimeout(minuteur);synchro(document.hidden)}); addEventListener('online',()=>synchro());
       setInterval(()=>{if(!document.hidden)synchro()},4000); setInterval(()=>{if(document.hidden&&pc)synchro()},60000);
       change([]); synchro();
+      titre=NOMS[nom]; if(!pc&&!icone&&secret)setTimeout(()=>{if(!document.querySelector('dialog[open]')&&!installee)montrer()},ios?900:2500); // le temps qu'Android propose son installation
     },
     async mettre(l){ // [{id,d}], d=null pour supprimer
       const m=Date.now(), n=l.map(({id,d})=>({id,m:Math.max(m,(tous.get(id)?.m||0)+1),s:1,d})), avant=n.map(o=>[o.id,tous.get(o.id)]);
@@ -118,13 +138,13 @@ const Base=(()=>{
       const e=(t,x,c)=>{const k=document.createElement(t);if(x)k.textContent=x;if(c)k.className=c;return k};
       const TXT={ok:'À jour ✓',attente:'Pas de connexion : tout est gardé ici et partira dès que ça revient.',erreur:"La liaison ne répond pas pour l'instant. Tout est gardé ici, ça réessaie tout seul.",plein:"La place en ligne pour les images est pleine : les nouvelles restent sur cet appareil.",'':'Connexion…',coupe:'Cet appareil n’est plus relié.'};
       const st=e('p',TXT[etat],'l-etat');
-      if(!pc){n.replaceChildren(st,e('p',secret?'Relié à ton ordinateur. Ce que tu changes ici change aussi là-bas.':'Ouvre l’appli sur ton ordinateur, « Sur mon téléphone », et scanne le code.'));return}
+      if(!pc){n.replaceChildren(st,e('p',secret?'Relié à ton ordinateur. Ce que tu changes ici change aussi là-bas.':'Ouvre l’appli sur ton ordinateur, « Sur mon téléphone », et scanne le code.'));if(secret&&!icone){const b=e('button','Installer l’appli');b.type='button';b.style.cssText='width:100%;min-height:46px;margin-top:12px;border-radius:12px;font-weight:600;background:#cfadff;color:#1d1b22';b.onclick=()=>{n.closest('dialog')?.close();montrer()};n.append(b)}return}
       if(!maitre||!secret){n.replaceChildren(e('p','La liaison n’est pas installée sur cet ordinateur.'));return}
       const q=e('div',null,'l-qr'),m=e('div',null,'l-btn'),c=e('button','Copier le lien'),x=e('button','Couper l’accès','l-red'),dit=e('p',null,'l-dit');let sur=false;c.type=x.type='button';dit.setAttribute('role','status');q.append(this.qr(this.lien));m.append(c,x);
       c.onclick=async()=>{try{await navigator.clipboard.writeText(this.lien);dit.textContent='Lien copié. Garde-le pour toi : il ouvre ton appli.'}catch{dit.textContent='La copie n’a pas marché, scanne plutôt le code.'}};
       x.onclick=async()=>{if(!sur){sur=true;x.textContent='Oui, couper';dit.textContent='Le téléphone relié sera déconnecté et vidé. Ton ordinateur garde tout, et un nouveau code apparaît.';return}
         x.disabled=true;dit.textContent='Un instant…';try{await this.couper();this.panneau(n,titre);n.querySelector('.l-dit').textContent='C’est coupé. Scanne ce nouveau code pour relier à nouveau.'}catch{dit.textContent='Pas fait : il faut une connexion Internet. Réessaie.';x.disabled=false}};
-      const ol=e('ol');for(const t of ['Scanne ce code avec l’appareil photo de ton téléphone.','Ouvre le lien dans Chrome (Android) ou Safari (iPhone).',`Menu ⋮ ou Partager, puis « Ajouter à l’écran d’accueil » : ${titre} devient une vraie icône.`])ol.append(e('li',t));
+      const ol=e('ol');for(const t of ['Scanne ce code avec l’appareil photo de ton téléphone.','Ouvre le lien dans Chrome (Android) ou Safari (iPhone).',`Touche « Installer » : ${titre} devient une appli, avec son icône.`])ol.append(e('li',t));
       n.replaceChildren(q,ol,m,dit,st);
     }
   };
