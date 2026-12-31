@@ -73,7 +73,7 @@ const Base=(()=>{
     if(!carte){carte=e('dialog',null,'position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:480px;border:0;border-radius:24px 24px 0 0;padding:24px 22px calc(18px + env(safe-area-inset-bottom));text-align:center;background:#fff;color:#1d1b22;box-shadow:0 -10px 50px #0007;font-size:16px;line-height:1.45');carte.id='installer';carte.setAttribute('aria-label',"Installer l'appli");document.body.append(carte)}
     const img=e('img',null,'width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 12px');img.src='icone-192.png';img.alt='';
     const tard=e('button',installee?'Fermer':'Plus tard',gros+'background:none;color:#5d5868;margin-top:4px');tard.onclick=()=>carte.close();
-    const h=e('h2',installee?"C'est installé 🎉":`Installe ${titre} sur ton téléphone`,'margin:0 0 6px;font-size:21px;color:#1d1b22'), dit=t=>e('p',t,'margin:0;color:#5d5868'), pas=l=>{const o=e('ol',null,'text-align:left;margin:12px 0 0;padding-left:24px;color:#1d1b22;font-size:16px');for(const t of l)o.append(e('li',t,'margin:8px 0'));return o};
+    const h=e('h2',installee?"C'est installé 🎉":`Installe ${titre}`+(/Mobi|Android/.test(ua)||ios?' sur ton téléphone':' sur cet ordinateur'),'margin:0 0 6px;font-size:21px;color:#1d1b22'), dit=t=>e('p',t,'margin:0;color:#5d5868'), pas=l=>{const o=e('ol',null,'text-align:left;margin:12px 0 0;padding-left:24px;color:#1d1b22;font-size:16px');for(const t of l)o.append(e('li',t,'margin:8px 0'));return o};
     if(installee)carte.replaceChildren(img,h,dit(`Ferme le navigateur et ouvre ${titre} avec sa nouvelle icône, comme tes autres applis.`),tard);
     else if(invite){const b=e('button','Installer',gros+'background:#1d1b22;color:#fff');b.onclick=async()=>{const i=invite;invite=null;b.disabled=true;await i.prompt();const c=await i.userChoice;if(c.outcome==='accepted'){b.textContent='Installation…'}else carte.close()};
       carte.replaceChildren(img,h,dit('Elle aura son icône et s’ouvrira toute seule, sans le navigateur.'),b,tard)}
@@ -82,7 +82,7 @@ const Base=(()=>{
       carte.replaceChildren(img,h,pas(['Dans Chrome, touche le menu ⋮ en haut à droite.','Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».']),e('p','Pas de menu ⋮ ? Copie le lien et ouvre-le dans Chrome. Déjà installée ? Ouvre-la avec son icône.','margin:12px 0 0;color:#5d5868;font-size:14px'),b,tard)}
     if(!carte.open)carte.showModal();
   }
-  const NOMS={agenda:'Agenda',projets:'Projets',abonnements:'Abonnements'};
+  const NOMS={agenda:'Agenda',projets:'Projets',abonnements:'Abonnements',factures:'Factures'};
 
   return {
     pc,ios,icone,tous,synchro,get etat(){return etat},get relie(){return !!secret},
