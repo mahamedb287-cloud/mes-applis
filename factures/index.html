@@ -41,6 +41,7 @@ dialog::backdrop{background:#0f2a2f66;backdrop-filter:blur(8px)}.dt{display:flex
 <main class="vue" id="fiche" hidden><div class="tete"><button class="rond" id="retour" aria-label="Retour" title="Retour"></button><h1 id="titre"></h1><button class="etat" id="fetat"></button></div>
 <div class="deux"><div id="form">
 <section class="carte" id="s-client"><h2>Client</h2><input class="in" id="nom" data-c="nom" maxlength="200" placeholder="Nom du client" aria-label="Nom du client" autocomplete="off"><div class="puces" id="connus"></div>
+<label class="ch"><span>🔒 Nom pour nous (jamais sur la facture ni le devis)</span><input class="in" data-c="perso" maxlength="100" placeholder="Ex. : Laura, l'appart vide" autocomplete="off"></label>
 <label class="ch"><span>Adresse</span><textarea class="in" rows="2" data-c="adr" maxlength="1000" placeholder="12 rue de France&#10;06000 Nice"></textarea></label><div class="lab">C'est</div><div class="seg" id="pro"></div><label class="ch" id="csiren"><span>SIREN du client (9 chiffres)</span><input class="in" data-c="siren" maxlength="40" inputmode="numeric" autocomplete="off"></label>
 <label class="ch"><span>Lieu du ménage</span><textarea class="in" rows="1" data-c="lieu" maxlength="1000"></textarea></label><div class="puces"><button class="puce" id="meme">Même adresse que le client</button></div></section>
 <section class="carte" id="s-lignes"><h2>Prestation</h2><div id="lignes"></div><button class="doux" id="plus">+ Ajouter une ligne</button><div class="tot"><span id="tl">Total</span><span id="tt"></span></div><div class="puces" id="cpi"><button class="puce" id="pi">Prix pour chaque intervention</button></div></section>
@@ -145,9 +146,9 @@ function choix(z,l,v,f){z.replaceChildren(...l.map(([k,t])=>{const b=el('button'
 let entree=true;
 function accueil(){
   choix($('genre'),[['f','Factures'],['d','Devis']],onglet,k=>{onglet=k;entree=true;accueil()}); $('neuf').replaceChildren(ico('plus'),onglet==='f'?'Nouvelle facture':'Nouveau devis');
-  const tous=docs.filter(d=>d.k===onglet), an=auj().slice(0,4), q=plain($('cherche').value), l=tous.filter(d=>!q||plain([d.nom,d.num,d.lieu].join(' ')).includes(q)); $('cherche').hidden=tous.length<7&&!q; $('chif').hidden=onglet!=='f'||!tous.length;
+  const tous=docs.filter(d=>d.k===onglet), an=auj().slice(0,4), q=plain($('cherche').value), l=tous.filter(d=>!q||plain([d.perso||'',d.nom,d.num,d.lieu].join(' ')).includes(q)); $('cherche').hidden=tous.length<7&&!q; $('chif').hidden=onglet!=='f'||!tous.length;
   $('chif').replaceChildren(...[['À recevoir',tous.filter(d=>!d.ok)],['Facturé en '+an,tous.filter(d=>d.date.startsWith(an))]].map(([t,x])=>{const n=el('div');n.append(el('small','',t),el('b','',euro(x.reduce((s,d)=>s+total(d),0))));return n}));
-  const out=l.map((d,i)=>{const n=el('div','doc',null,()=>aller(d.id)), g=el('button','qui'), r=el('div','dr'), b=el('button'); g.append(el('b','',d.nom||'Sans nom'),el('small','',d.num+' · '+jour(d.date,{day:'numeric',month:'short',...(d.date.startsWith(an)?{}:{year:'numeric'})}))); boutonEtat(b,d); r.append(el('b','',euro(total(d))),b); n.append(el('div','pas',(d.nom.trim().match(/\S+/g)||['?']).slice(0,2).map(x=>x[0]).join('').toUpperCase()),g,r); n.style.setProperty('--i',Math.min(i,12)); return n});
+  const out=l.map((d,i)=>{const n=el('div','doc',null,()=>aller(d.id)), g=el('button','qui'), r=el('div','dr'), b=el('button'); g.append(el('b','',d.perso||d.nom||'Sans nom'),el('small','',d.num+' · '+(d.perso&&d.nom?d.nom+' · ':'')+jour(d.date,{day:'numeric',month:'short',...(d.date.startsWith(an)?{}:{year:'numeric'})}))); boutonEtat(b,d); r.append(el('b','',euro(total(d))),b); n.append(el('div','pas',((d.perso||d.nom).trim().match(/\S+/g)||['?']).slice(0,2).map(x=>x[0]).join('').toUpperCase()),g,r); n.style.setProperty('--i',Math.min(i,12)); return n});
   if(!out.length){const v=el('div','vide');v.append(el('b','',q?'Rien trouvé':onglet==='f'?'Pas encore de facture':'Pas encore de devis'),q?'Essaie un autre nom.':'Touche le gros bouton pour commencer.');out.push(v)}
   $('liste').classList.toggle('entre',entree); $('liste').replaceChildren(...out); entree=false;
 }
@@ -169,12 +170,12 @@ onpopstate=async e=>{for(const d of document.querySelectorAll('dialog[open]'))d.
 const UNI=[['','Forfait'],['h','Heures'],['m²','m²'],['jours','Jours'],['passages','Passages']], RAP=['Chambre','Salon','Cuisine','Salle de bain','Toilettes','Vitres','Aspiration et lavage des sols','Vidage des poubelles','Produits et matériel fournis sur place']; let lignesDe='';
 const poser=(n,v)=>{if(document.activeElement!==n&&n.value!==v)n.value=v;haut(n)}, haut=n=>{if(n.tagName==='TEXTAREA'&&!CSS.supports('field-sizing','content')){n.style.height='auto';n.style.height=n.scrollHeight+2+'px'}};
 function remplir(){
-  const d=doc(), f=d.k==='f'; for(const n of $('fiche').querySelectorAll('[data-c]'))poser(n,d[n.dataset.c]);
+  const d=doc(), f=d.k==='f'; for(const n of $('fiche').querySelectorAll('[data-c]'))poser(n,d[n.dataset.c]||'');
   $('tr').textContent=f?'Paiement':'Conditions'; $('ld').textContent=f?'Date de la facture':'Date du devis'; $('cinter').hidden=!f; $('ccond').hidden=f; $('mode').hidden=!f; $('cpi').hidden=f; $('le').textContent=f?'À payer':"Valable jusqu'au"; $('autre').textContent=f?'Refaire la même':'Transformer en facture';
   const cle=ouvert+d.l.length; if(lignesDe!==cle||!$('lignes').contains(document.activeElement)){lignesDe=cle;lignes(d)} suite();
 }
 function suite(){ // tout ce qui dépend de ce qu'on vient d'écrire
-  const d=doc(); if(!d)return; const f=d.k==='f'; $('titre').textContent=(f?'Facture':'Devis')+(d.nom?' · '+d.nom:''); boutonEtat($('fetat'),d);
+  const d=doc(); if(!d)return; const f=d.k==='f'; $('titre').textContent=(f?'Facture':'Devis')+(d.perso||d.nom?' · '+(d.perso||d.nom):''); boutonEtat($('fetat'),d);
   choix($('pro'),[[0,'Un particulier'],[1,'Un professionnel']],d.pro,k=>change({pro:k})); $('csiren').hidden=!d.pro; choix($('mode'),[['virement','Virement'],['especes','Espèces'],['cheque','Chèque']],d.mode,k=>change({mode:k}));
   $('ech').replaceChildren(...(f?[['À réception',''],['Sous 15 jours',15],['Sous 30 jours',30]]:[['15 jours',15],['30 jours',30],['Sans limite','']]).map(([t,n])=>{const v=n?dans(d.date,n):'',b=el('button','puce',t,()=>{change({ech:v});$('echd').value=v});b.setAttribute('aria-pressed',d.ech===v);return b}));
   const m=d.adr.trim().split(/\n+/).map(x=>x.trim()).filter(Boolean).join(', '); $('meme').hidden=!m||d.lieu.trim()===m; $('meme').onclick=()=>{change({lieu:m});poser(document.querySelector('[data-c=lieu]'),m)};
@@ -187,8 +188,8 @@ const double=d=>docs.some(x=>x.id!==ouvert&&x.k===d.k&&x.num.trim()===d.num.trim
 /* Clients déjà connus : un toucher remplit tout, avec la dernière prestation */
 function clients(d){
   const q=plain(d.nom), vus=new Set(), l=[]; for(const x of [...docs].sort((a,b)=>b.c-a.c)){const n=plain(x.nom);if(!n||x.id===ouvert||vus.has(n))continue;vus.add(n);l.push(x)}
-  const m=l.filter(x=>!q||plain(x.nom).includes(q)&&plain(x.nom)!==q).slice(0,6); $('connus').replaceChildren(...m.map(x=>el('button','puce',x.nom,()=>{
-    const vide=!d.l.some(y=>y.n.trim()||y.c), y={nom:x.nom,adr:x.adr,siren:x.siren,lieu:x.lieu,pro:x.pro}; if(vide)Object.assign(y,{l:x.l.map(z=>({...z})),dt:x.dt,dl:x.dl}); change(y); document.activeElement?.blur(); lignesDe=''; remplir(); toast(vide?'Client et prestation repris : vérifie les chiffres':'Client rempli')})));
+  const m=l.filter(x=>!q||plain(x.nom+' '+(x.perso||'')).includes(q)&&plain(x.nom)!==q).slice(0,6); $('connus').replaceChildren(...m.map(x=>el('button','puce',x.perso?x.perso+' ('+x.nom+')':x.nom,()=>{
+    const vide=!d.l.some(y=>y.n.trim()||y.c), y={nom:x.nom,perso:x.perso||'',adr:x.adr,siren:x.siren,lieu:x.lieu,pro:x.pro}; if(vide)Object.assign(y,{l:x.l.map(z=>({...z})),dt:x.dt,dl:x.dl}); change(y); document.activeElement?.blur(); lignesDe=''; remplir(); toast(vide?'Client et prestation repris : vérifie les chiffres':'Client rempli')})));
 }
 function lignes(d){
   const maj=(i,x)=>change({l:doc().l.map((y,j)=>j===i?{...y,...x}:y)}), champ=(v,p,f,m)=>{const n=el('input','in');n.value=v;n.placeholder=p;n.setAttribute('aria-label',p);n.maxLength=m||300;n.autocomplete='off';n.oninput=()=>f(n.value);return n};
@@ -203,7 +204,7 @@ function lignes(d){
 for(const n of $('fiche').querySelectorAll('[data-c]')){n.oninput=()=>{const c=n.dataset.c;if(c==='date'){if(!n.value)return;const d=doc(),x={date:n.value};if(d.ech)x.ech=dans(n.value,Math.max(0,Math.round((D8(d.ech)-D8(d.date))/864e5)));const an=n.value.slice(0,4);if(an!==d.date.slice(0,4)&&/^(FAC|D)-\d{4}-\d{3}$/.test(d.num)&&d.num.includes('-'+d.date.slice(0,4)+'-'))x.num=numero(d.k,an);change(x);$('echd').value=x.ech||'';if(x.num)poser(document.querySelector('[data-c=num]'),x.num);return} haut(n);change({[c]:n.value})};n.onchange=n.oninput}
 $('plus').onclick=()=>{change({l:[...doc().l,{n:'',p:'',q:1,u:'',c:0}]});lignesDe='';remplir();$('lignes').lastChild.querySelector('input').focus()}; $('pi').onclick=()=>change({pi:doc().pi?0:1});
 $('suppr').onclick=async()=>{await garder();const id=ouvert,d=brut(id);brou=null;if(Base.tous.get(id)?.d){if(!await mettre([{id,d:null}]))return;toast((d.k==='f'?'Facture supprimée':'Devis supprimé'),async()=>{await mettre([{id,d}]);dessiner()})}enAttente={};if(history.state)history.back();else{ouvert='';passer(-1)}};
-$('autre').onclick=async()=>{await garder();const d=brut(ouvert),id=ouvert,{nom,adr,siren,lieu,pro,l,dt,dl,mode}=d,r={nom,adr,siren,lieu,pro,l:l.map(x=>({...x})),dt,dl,mode};if(d.k==='d'){r.ref=d.num;r.dt=/intervention/i.test(dt)?'Détail':dt;if(!d.ok&&!brou)await mettre([{id,d:{...d,ok:1}}]);onglet='f'}nouveau('f',r);toast(d.k==='d'?'Facture créée à partir du devis':'Nouvelle facture prête : vérifie les dates')};
+$('autre').onclick=async()=>{await garder();const d=brut(ouvert),id=ouvert,{nom,perso='',adr,siren,lieu,pro,l,dt,dl,mode}=d,r={nom,perso,adr,siren,lieu,pro,l:l.map(x=>({...x})),dt,dl,mode};if(d.k==='d'){r.ref=d.num;r.dt=/intervention/i.test(dt)?'Détail':dt;if(!d.ok&&!brou)await mettre([{id,d:{...d,ok:1}}]);onglet='f'}nouveau('f',r);toast(d.k==='d'?'Facture créée à partir du devis':'Nouvelle facture prête : vérifie les dates')};
 const CIBLE={client:'s-client',lignes:'s-lignes',detail:'s-detail',dates:'s-dates',regle:'s-regle',num:'s-num'};
 $('papier').onclick=e=>{const c=e.target.dataset?.f;if(c==='moi')$('infos').click();else if(CIBLE[c]){const s=$(CIBLE[c]);s.scrollIntoView({block:'center',behavior:calme.matches?'auto':'smooth'});s.querySelector('input:not([type=date]),textarea,input')?.focus({preventScroll:true})}};
 $('voir').onclick=()=>{$('grand').replaceChildren(...feuille());$('da').showModal();$('da').scrollTop=0};
